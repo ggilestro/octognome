@@ -687,39 +687,6 @@ class OctoPrintIndicator extends PanelMenu.Button {
     }
 
     /**
-     * Scales a pixbuf to fit within max dimensions.
-     *
-     * Args:
-     *     pixbuf (GdkPixbuf.Pixbuf): Source image.
-     *     maxWidth (number): Maximum width.
-     *     maxHeight (number): Maximum height.
-     *
-     * Returns:
-     *     GdkPixbuf.Pixbuf: Scaled image.
-     */
-    _scalePixbuf(pixbuf, maxWidth, maxHeight) {
-        const width = pixbuf.get_width();
-        const height = pixbuf.get_height();
-
-        if (width <= maxWidth && height <= maxHeight) {
-            return pixbuf;
-        }
-
-        const scaleW = maxWidth / width;
-        const scaleH = maxHeight / height;
-        const scale = Math.min(scaleW, scaleH);
-
-        const newWidth = Math.round(width * scale);
-        const newHeight = Math.round(height * scale);
-
-        return pixbuf.scale_simple(
-            newWidth,
-            newHeight,
-            GdkPixbuf.InterpType.BILINEAR
-        );
-    }
-
-    /**
      * Cleans up resources when extension is disabled.
      */
     destroy() {

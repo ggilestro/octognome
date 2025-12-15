@@ -138,10 +138,10 @@ export default class OctoPrintPreferences extends ExtensionPreferences {
             title: _('Update Interval'),
             subtitle: _('How often to check printer status (seconds)'),
             adjustment: new Gtk.Adjustment({
-                lower: 1,
-                upper: 60,
-                step_increment: 1,
-                page_increment: 5,
+                lower: 5,
+                upper: 300,
+                step_increment: 5,
+                page_increment: 30,
                 value: settings.get_int('poll-interval'),
             }),
         });
@@ -270,7 +270,7 @@ export default class OctoPrintPreferences extends ExtensionPreferences {
 
         const versionRow = new Adw.ActionRow({
             title: _('Version'),
-            subtitle: '1.0',
+            subtitle: '1',
         });
         aboutGroup.add(versionRow);
 
