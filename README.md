@@ -2,8 +2,10 @@
 
 A GNOME Shell extension that monitors your OctoPrint 3D printer directly from the top panel.
 
-![GNOME Shell 49](https://img.shields.io/badge/GNOME%20Shell-49-blue)
+![GNOME Shell 45-49](https://img.shields.io/badge/GNOME%20Shell-45--49-blue)
 ![License](https://img.shields.io/badge/license-GPL--3.0-green)
+
+![OctoGNOME Screenshot](screenshot.png)
 
 ## Features
 
@@ -14,21 +16,9 @@ A GNOME Shell extension that monitors your OctoPrint 3D printer directly from th
 - **Quick Access**: One-click to open OctoPrint web interface in your browser
 - **Configurable**: Adjustable polling interval, optional webcam display, and panel label visibility
 
-## Screenshots
-
-The extension adds a printer icon to your GNOME top panel. Clicking it reveals:
-
-- Current printer status
-- Active print file name
-- Progress bar with percentage
-- Time remaining estimate
-- Nozzle and bed temperatures
-- Live webcam snapshot
-- Quick links to web interface and settings
-
 ## Requirements
 
-- GNOME Shell 49
+- GNOME Shell 45, 46, 47, 48, or 49
 - OctoPrint server with API access
 - OctoPrint API key (found in OctoPrint Settings → API)
 
