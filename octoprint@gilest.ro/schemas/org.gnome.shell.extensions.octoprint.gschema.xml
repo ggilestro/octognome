@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.octoprint"
+          path="/org/gnome/shell/extensions/octoprint/">
+
+    <key name="server-url" type="s">
+      <default>''</default>
+      <summary>OctoPrint Server URL</summary>
+      <description>The URL of your OctoPrint server (e.g., http://192.168.1.100 or http://octopi.local)</description>
+    </key>
+
+    <key name="api-key" type="s">
+      <default>''</default>
+      <summary>API Key</summary>
+      <description>The API key from your OctoPrint server settings</description>
+    </key>
+
+    <key name="poll-interval" type="i">
+      <default>5</default>
+      <range min="1" max="60"/>
+      <summary>Poll Interval</summary>
+      <description>How often to check printer status (in seconds)</description>
+    </key>
+
+    <key name="webcam-url" type="s">
+      <default>''</default>
+      <summary>Custom Webcam URL</summary>
+      <description>Custom webcam snapshot URL. Leave empty to auto-detect from OctoPrint settings.</description>
+    </key>
+
+    <key name="show-webcam" type="b">
+      <default>true</default>
+      <summary>Show Webcam</summary>
+      <description>Whether to show webcam snapshot in the dropdown menu</description>
+    </key>
+
+    <key name="show-label" type="b">
+      <default>true</default>
+      <summary>Show Panel Label</summary>
+      <description>Whether to show status text next to the icon in the panel</description>
+    </key>
+
+  </schema>
+</schemalist>

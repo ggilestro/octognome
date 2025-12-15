@@ -1,0 +1,96 @@
+/**
+ * OctoPrint Monitor Extension Stylesheet
+ */
+
+/* Panel label styling */
+.octoprint-panel-label {
+    margin-left: 4px;
+    font-weight: normal;
+}
+
+/* Status item in dropdown */
+.octoprint-status-item .popup-menu-item-label {
+    font-weight: bold;
+}
+
+/* File name item */
+.octoprint-file-item .popup-menu-item-label {
+    font-style: italic;
+}
+
+/* Progress section container */
+.octoprint-progress-box {
+    padding: 8px 12px;
+    spacing: 6px;
+}
+
+/* Progress label */
+.octoprint-progress-label {
+    font-size: 0.9em;
+}
+
+/* Progress bar background */
+.octoprint-progress-bar {
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    min-height: 8px;
+}
+
+/* Progress bar fill */
+.octoprint-progress-fill {
+    background-color: #3584e4;
+    border-radius: 4px;
+    min-height: 8px;
+    transition-duration: 300ms;
+}
+
+/* Time remaining item */
+.octoprint-time-item .popup-menu-item-label {
+    font-size: 0.9em;
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Webcam container */
+.octoprint-webcam-container {
+    padding: 8px;
+}
+
+/* Webcam image */
+.octoprint-webcam-image {
+    border-radius: 6px;
+    background-color: rgba(0, 0, 0, 0.3);
+}
+
+/* Webcam placeholder text */
+.octoprint-webcam-placeholder {
+    color: rgba(255, 255, 255, 0.5);
+    font-style: italic;
+    padding: 40px 20px;
+}
+
+/* Webcam menu item */
+.octoprint-webcam-item {
+    padding: 0;
+}
+
+/* Progress menu item */
+.octoprint-progress-item {
+    padding: 0;
+}
+
+/* State-based icon colors (applied via JavaScript) */
+.octoprint-state-printing {
+    color: #57e389;
+}
+
+.octoprint-state-paused {
+    color: #f9f06b;
+}
+
+.octoprint-state-error {
+    color: #ed333b;
+}
+
+.octoprint-state-offline {
+    color: #9a9996;
+}
