@@ -32,7 +32,7 @@ const PrinterState = {
 const StateIcons = {
     [PrinterState.OFFLINE]: 'network-offline-symbolic',
     [PrinterState.OPERATIONAL]: 'printer-symbolic',
-    [PrinterState.PRINTING]: 'printer-printing-symbolic',
+    [PrinterState.PRINTING]: 'media-record-symbolic',
     [PrinterState.PAUSED]: 'media-playback-pause-symbolic',
     [PrinterState.ERROR]: 'dialog-error-symbolic',
 };
@@ -236,6 +236,11 @@ class OctoPrintIndicator extends PanelMenu.Button {
                 }
                 Gio.AppInfo.launch_default_for_uri(url, null);
             }
+        });
+
+        // Open webcam stream action
+        this.menu.addAction('Open Webcam Stream', () => {
+            this._openWebcamStream();
         });
 
         // Settings action
@@ -503,6 +508,33 @@ class OctoPrintIndicator extends PanelMenu.Button {
     }
 
     /**
+     * Opens the webcam MJPEG stream in the default browser.
+     */
+    _openWebcamStream() {
+        // Check for custom webcam URL first
+        const customUrl = this._settings.get_string('webcam-url');
+        if (customUrl) {
+            // Convert snapshot URL to stream URL
+            const streamUrl = customUrl.replace('action=snapshot', 'action=stream');
+            Gio.AppInfo.launch_default_for_uri(streamUrl, null);
+            return;
+        }
+
+        // Build stream URL from server
+        const serverUrl = this._settings.get_string('server-url');
+        if (serverUrl) {
+            let url = serverUrl.trim();
+            if (!url.match(/^https?:\/\//i)) {
+                url = `http://${url}`;
+            }
+            url = url.replace(/\/$/, '');
+            // OctoPi default stream URL
+            const streamUrl = `${url}/webcam/?action=stream`;
+            Gio.AppInfo.launch_default_for_uri(streamUrl, null);
+        }
+    }
+
+    /**
      * Refreshes the webcam snapshot.
      */
     _refreshWebcam() {
@@ -591,7 +623,7 @@ class OctoPrintIndicator extends PanelMenu.Button {
             }
 
             try {
-                // Use unique temp file to avoid St.Icon caching
+                // Use unique temp file to avoid caching
                 const timestamp = Date.now();
                 const tempPath = `/tmp/octoprint-webcam-${timestamp}.jpg`;
                 const file = Gio.File.new_for_path(tempPath);
@@ -599,24 +631,35 @@ class OctoPrintIndicator extends PanelMenu.Button {
                 stream.write_bytes(bytes, null);
                 stream.close(null);
 
-                // Load pixbuf to get dimensions
+                // Load pixbuf and scale it
                 const pixbuf = GdkPixbuf.Pixbuf.new_from_file(tempPath);
                 const width = pixbuf.get_width();
                 const height = pixbuf.get_height();
 
                 // Scale to max 320 width while preserving aspect ratio
                 const maxWidth = 320;
-                const scale = Math.min(1, maxWidth / width);
-                const scaledWidth = Math.round(width * scale);
-                const scaledHeight = Math.round(height * scale);
+                const ratio = Math.min(1, maxWidth / width);
+                const scaledWidth = Math.round(width * ratio);
+                const scaledHeight = Math.round(height * ratio);
 
-                // Create St.Icon with proper dimensions
-                const gicon = Gio.FileIcon.new(file);
+                // Scale the pixbuf itself to correct dimensions
+                const scaledPixbuf = pixbuf.scale_simple(
+                    scaledWidth,
+                    scaledHeight,
+                    GdkPixbuf.InterpType.BILINEAR
+                );
+
+                // Save scaled image to a new temp file
+                const scaledPath = `/tmp/octoprint-webcam-scaled-${timestamp}.jpg`;
+                scaledPixbuf.savev(scaledPath, 'jpeg', [], []);
+                const scaledFile = Gio.File.new_for_path(scaledPath);
+
+                // Create St.Icon - use scaledWidth as icon_size since image is already scaled
+                const gicon = Gio.FileIcon.new(scaledFile);
                 const icon = new St.Icon({
                     gicon: gicon,
                     icon_size: scaledWidth,
                 });
-                icon.set_size(scaledWidth, scaledHeight);
 
                 // Replace child in bin
                 this._webcamImage.set_child(icon);
@@ -625,10 +668,11 @@ class OctoPrintIndicator extends PanelMenu.Button {
                 this._webcamImage.visible = true;
                 this._webcamPlaceholder.visible = false;
 
-                // Clean up old temp file after a delay
+                // Clean up temp files after a delay
                 GLib.timeout_add(GLib.PRIORITY_LOW, 5000, () => {
                     try {
                         file.delete(null);
+                        scaledFile.delete(null);
                     } catch (e) {
                         // Ignore cleanup errors
                     }
