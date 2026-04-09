@@ -57,6 +57,8 @@ class OctoPrintIndicator extends PanelMenu.Button {
         this._timerId = null;
         this._webcamUrl = null;
         this._currentState = PrinterState.OFFLINE;
+        this._menuOpenStateId = 0;
+        this._cleanupTimeoutIds = new Set();
 
         this._buildUi();
         this._connectSettings();
@@ -95,7 +97,7 @@ class OctoPrintIndicator extends PanelMenu.Button {
         this._buildMenu();
 
         // Refresh webcam when menu opens
-        this.menu.connect('open-state-changed', (menu, open) => {
+        this._menuOpenStateId = this.menu.connect('open-state-changed', (menu, open) => {
             if (open) {
                 this._refreshWebcam();
             }
@@ -669,15 +671,18 @@ class OctoPrintIndicator extends PanelMenu.Button {
                 this._webcamPlaceholder.visible = false;
 
                 // Clean up temp files after a delay
-                GLib.timeout_add(GLib.PRIORITY_LOW, 5000, () => {
+                let cleanupId = 0;
+                cleanupId = GLib.timeout_add(GLib.PRIORITY_LOW, 5000, () => {
                     try {
                         file.delete(null);
                         scaledFile.delete(null);
                     } catch (e) {
                         // Ignore cleanup errors
                     }
+                    this._cleanupTimeoutIds.delete(cleanupId);
                     return GLib.SOURCE_REMOVE;
                 });
+                this._cleanupTimeoutIds.add(cleanupId);
             } catch (e) {
                 this._webcamPlaceholder.text = `Display error: ${e.message}`;
                 this._webcamPlaceholder.visible = true;
@@ -691,6 +696,17 @@ class OctoPrintIndicator extends PanelMenu.Button {
      */
     destroy() {
         this._stopPolling();
+
+        // Remove any pending webcam temp-file cleanup timeouts
+        for (const id of this._cleanupTimeoutIds) {
+            GLib.source_remove(id);
+        }
+        this._cleanupTimeoutIds.clear();
+
+        if (this._menuOpenStateId) {
+            this.menu.disconnect(this._menuOpenStateId);
+            this._menuOpenStateId = 0;
+        }
 
         if (this._settingsChangedId) {
             this._settings.disconnect(this._settingsChangedId);

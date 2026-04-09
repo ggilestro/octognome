@@ -2,7 +2,7 @@
     "uuid": "octoprint@gilest.ro",
     "name": "OctoPrint Monitor",
     "description": "Monitor your OctoPrint 3D printer from the GNOME panel. Shows print status, progress, and live webcam view.",
-    "version": 1,
+    "version": 2,
     "shell-version": ["45", "46", "47", "48", "49", "50"],
     "settings-schema": "org.gnome.shell.extensions.octoprint",
     "url": "https://github.com/ggilestro/octognome"
