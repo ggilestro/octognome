@@ -78,6 +78,41 @@
     padding: 0;
 }
 
+/* Job control button row */
+.octoprint-control-item {
+    padding: 4px 12px 8px 12px;
+}
+
+.octoprint-control-box {
+    spacing: 8px;
+}
+
+.octoprint-control-button {
+    padding: 6px 0;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.1);
+    color: white;
+    font-weight: bold;
+    text-align: center;
+}
+
+.octoprint-control-button:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+
+.octoprint-cancel-button {
+    background-color: rgba(237, 51, 59, 0.3);
+}
+
+.octoprint-cancel-button:hover {
+    background-color: rgba(237, 51, 59, 0.45);
+}
+
+.octoprint-cancel-dialog-label {
+    padding: 12px 20px;
+    font-size: 1.1em;
+}
+
 /* State-based icon colors (applied via JavaScript) */
 .octoprint-state-printing {
     color: #57e389;
