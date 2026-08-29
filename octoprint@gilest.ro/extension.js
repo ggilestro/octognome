@@ -16,6 +16,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
 
 import {OctoPrintClient, formatTime, formatPercent} from './api.js';
 
@@ -171,6 +172,39 @@ class OctoPrintIndicator extends PanelMenu.Button {
             style_class: 'octoprint-time-item',
         });
         this._jobSection.addMenuItem(this._timeItem);
+
+        // Job control buttons
+        this._controlBox = new St.BoxLayout({
+            style_class: 'octoprint-control-box',
+            x_expand: true,
+        });
+
+        this._pauseButton = new St.Button({
+            label: 'Pause',
+            style_class: 'octoprint-control-button',
+            x_expand: true,
+            can_focus: true,
+        });
+        this._pauseButton.connect('clicked', () => this._onPauseClicked());
+
+        this._cancelButton = new St.Button({
+            label: 'Cancel',
+            style_class: 'octoprint-control-button octoprint-cancel-button',
+            x_expand: true,
+            can_focus: true,
+        });
+        this._cancelButton.connect('clicked', () => this._onCancelClicked());
+
+        this._controlBox.add_child(this._pauseButton);
+        this._controlBox.add_child(this._cancelButton);
+
+        const controlItem = new PopupMenu.PopupBaseMenuItem({
+            reactive: false,
+            style_class: 'octoprint-control-item',
+        });
+        controlItem.add_child(this._controlBox);
+        this._jobSection.addMenuItem(controlItem);
+        this._updateControlButtons();
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
@@ -393,6 +427,7 @@ class OctoPrintIndicator extends PanelMenu.Button {
         this._currentState = printerState;
         this._icon.icon_name = StateIcons[printerState];
         this._statusItem.label.text = `Status: ${state}`;
+        this._updateControlButtons();
 
         // Update job info
         const job = data.job || {};
@@ -442,6 +477,77 @@ class OctoPrintIndicator extends PanelMenu.Button {
     }
 
     /**
+     * Updates the pause/cancel button enabled state and label.
+     */
+    _updateControlButtons() {
+        const active = this._currentState === PrinterState.PRINTING ||
+            this._currentState === PrinterState.PAUSED;
+
+        this._pauseButton.reactive = active;
+        this._pauseButton.can_focus = active;
+        this._pauseButton.opacity = active ? 255 : 100;
+        this._pauseButton.label = this._currentState === PrinterState.PAUSED ? 'Resume' : 'Pause';
+
+        this._cancelButton.reactive = active;
+        this._cancelButton.can_focus = active;
+        this._cancelButton.opacity = active ? 255 : 100;
+    }
+
+    /**
+     * Handles Pause/Resume button click.
+     */
+    _onPauseClicked() {
+        if (!this._client) return;
+
+        this.menu.close();
+
+        if (this._currentState === PrinterState.PAUSED) {
+            this._client.resumeJob((error) => {
+                if (!error) this._updateStatus();
+            });
+        } else {
+            this._client.pauseJob((error) => {
+                if (!error) this._updateStatus();
+            });
+        }
+    }
+
+    /**
+     * Handles Cancel button click, with a confirmation dialog.
+     */
+    _onCancelClicked() {
+        if (!this._client) return;
+
+        this.menu.close();
+
+        const dialog = new ModalDialog.ModalDialog();
+        const label = new St.Label({
+            text: 'Cancel the current print job?',
+            style_class: 'octoprint-cancel-dialog-label',
+        });
+        dialog.contentLayout.add_child(label);
+
+        dialog.setButtons([
+            {
+                label: 'Keep Printing',
+                action: () => dialog.close(),
+                key: Clutter.KEY_Escape,
+            },
+            {
+                label: 'Cancel Print',
+                action: () => {
+                    dialog.close();
+                    this._client.cancelJob((error) => {
+                        if (!error) this._updateStatus();
+                    });
+                },
+            },
+        ]);
+
+        dialog.open();
+    }
+
+    /**
      * Sets the indicator to offline state.
      *
      * Args:
@@ -457,6 +563,7 @@ class OctoPrintIndicator extends PanelMenu.Button {
         this._progressFill.width = 0;
         this._timeItem.label.text = 'Time remaining: --';
         this._updateTemperatures(null);
+        this._updateControlButtons();
     }
 
     /**
